@@ -1,23 +1,46 @@
-# share-car-app
+# Share Car App
 
-<b>Dependency tree</b>
+A Spring Boot microservices demo showcasing a **layered architecture with Java 10 modules**. The project demonstrates how to enforce clean architectural boundaries using the Java Platform Module System (JPMS) alongside a multi-module Maven build.
 
-<ul>
-<li>module "api" knows noone</li>
-<li>module "service" knows about "api"</li>
-<li>module "app" knows about "service"</li>
-</ul>
+## Architecture
 
-Module "<i>app</i>" is suppose to be main executable jar, so it contains spring boot application though.
+The application is split into three Maven modules, each with its own `module-info.java`:
 
-Modules "talk" with each other through <i>interfaces</i>. Such ones are placed under "<i>/spi/</i>" package.
+| Module | Role | Dependencies |
+|--------|------|--------------|
+| **api** | REST controllers, service interfaces, DTOs | None |
+| **service** | Business logic implementations | api |
+| **app** | Spring Boot entry point, repository implementations | service |
 
-How to run it:
+Modules communicate through interfaces located in `spi` packages. The Java module system enforces that implementation details stay hidden — for example, `service` exports its `spi` package only to `app`.
 
-<ol>
-<li>run <i>mvn clean compile</i></li>
-<li>run application using IntelliJ spring boot configuration</li>
-</ol>
+## Tech Stack
 
+- **Java 10** with JPMS (module-info.java)
+- **Spring Boot 2.0.3** (Web, Context, Beans)
+- **Apache Maven** (multi-module)
+- **Jackson** for JSON serialization
 
+## How It Works
+
+The app exposes a simple Echo endpoint that demonstrates the full request flow across layers:
+
+```
+GET /echo/{message}
+```
+
+1. `EchoApi` (api) receives the request and delegates to `EchoService`
+2. `DefaultEchoService` (service) calls `EchoRepository` and assembles the response
+3. `DefaultEchoRepository` (app) returns the persisted/echoed message
+
+## How to Run
+
+1. Compile the project:
+   ```bash
+   mvn clean compile
+   ```
+2. Run the application using your IDE's Spring Boot run configuration, or:
+   ```bash
+   cd app && mvn spring-boot:run
+   ```
 
